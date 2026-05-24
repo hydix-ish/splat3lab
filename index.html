@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SPLAT3.LAB | スプラトゥーン3 ブキ一覧</title>
+  <meta name="description" content="スプラトゥーン3のメインウェポンを、カテゴリ・サブウェポン・スペシャルで検索・絞り込みできる非公式の一覧サイト。射程比較ページや各ブキの性能データもまとめています。立ち回りやブキ選びの参考にどうぞ。">
+  <meta name="keywords" content="スプラトゥーン3, ブキ一覧, ブキ, 武器, スペシャル, サブ, メイン, 射程, 比較, 立ち回り, ブキ選び">
+  <meta name="author" content="SPLAT3.LAB">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;800&family=Orbitron:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="サイトメニュー">
+    <div class="site-nav-inner">
+      <a class="site-nav-brand" href="./index.html">SPLAT3.LAB</a>
+      <ul class="site-nav-menu">
+        <li><a href="./index.html" aria-current="page">ホーム</a></li>
+        <li><a href="./range.html">射程比較</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="splat-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <h1 class="title">
+        <span class="title-sub">メインウェポン規格表</span>
+      </h1>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="toolbar" aria-label="絞り込み">
+      <label class="search-wrap">
+        <span class="search-label">ブキ名・サブ・スペで検索</span>
+        <input type="search" id="search" class="search-input" placeholder="例: スプラシューター、ジャンプビーコン…" autocomplete="off" />
+      </label>
+      <label class="select-wrap">
+        <span class="select-label">カテゴリ</span>
+        <select id="category" class="select-input">
+          <option value="">すべて</option>
+        </select>
+      </label>
+      <p id="status" class="status" role="status">データを読み込み中…</p>
+    </section>
+
+    <div class="table-scroll">
+      <table class="weapon-table" id="weapon-table">
+        <thead>
+          <tr>
+            <th scope="col" data-sort="category">カテゴリ</th>
+            <th scope="col" data-sort="name">武器名</th>
+            <th scope="col" data-sort="sub">サブ</th>
+            <th scope="col" data-sort="special">スペシャル</th>
+            <th scope="col" data-sort="sp" class="num">必要SP</th>
+            <th scope="col" data-sort="range" class="num">射程</th>
+            <th scope="col" data-sort="confirmedKill" class="num">確定キル※</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <footer class="footnote">
+      <p>
+        統合ブキ名・サブ・スペシャルは <a href="https://stat.ink/api-info/weapon3" target="_blank" rel="noopener">stat.ink API</a>、
+        必要SP・射程・確定ヒット数はコミュニティ抽出データ（<a href="https://github.com/Leanny/splat3" target="_blank" rel="noopener">Leanny/splat3</a>）を同期取得して結合しています。<br>
+        ※「確定キル」はゲーム内部で用いられるダメージ値から、敵イカ撃破に要するヒット数の目安（1000 ÷ 条件内の最大単発ダメージを切り上げ）です。ブラスターは爆風ダメージ優先、チャージャーはフルチャージ、シェルターはショットガン1弾分の最大ダメージ基準など武器種ごとに参照パラメータが異なります。複数弾が同時に当たる武器・ハイドラの溜め差・実戦の距離・イカニン・装備による軽減は反映していません。公式仕様・表記とは異なる場合があります。
+      </p>
+      <p class="legal">Splatoon（スプラトゥーン）および関連画像・名称は任天堂株式会社の商標および著作物です。本ページは非公式のファン向け資料です。</p>
+    </footer>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

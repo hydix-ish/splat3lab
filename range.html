@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ブキの射程比較 | SPLAT3.LAB | スプラトゥーン3 ブキ一覧</title>
+  <meta name="description" content="スプラトゥーン3のメインウェポンを、カテゴリ・サブウェポン・スペシャルで検索・絞り込みできる非公式の一覧サイト。射程比較ページや各ブキの性能データもまとめています。立ち回りやブキ選びの参考にどうぞ。">
+  <meta name="keywords" content="スプラトゥーン3, ブキ一覧, ブキ, 武器, スペシャル, サブ, メイン, 射程, 比較, 立ち回り, ブキ選び">
+  <meta name="author" content="SPLAT3.LAB">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;800&family=Orbitron:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="サイトメニュー">
+    <div class="site-nav-inner">
+      <a class="site-nav-brand" href="./index.html">SPLAT3.LAB</a>
+      <ul class="site-nav-menu">
+        <li><a href="./index.html">ホーム</a></li>
+        <li><a href="./range.html" aria-current="page">射程比較</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="splat-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <h1 class="title">
+        <span class="title-sub">射程比較</span>
+      </h1>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="toolbar" aria-label="絞り込み">
+      <label class="search-wrap">
+        <span class="search-label">武器名で検索</span>
+        <input type="search" id="search" class="search-input" placeholder="例: リッター、ホクサイ…" autocomplete="off" />
+      </label>
+      <label class="select-wrap">
+        <span class="select-label">カテゴリ</span>
+        <select id="category" class="select-input">
+          <option value="">すべて</option>
+        </select>
+      </label>
+      <p id="status" class="status" role="status">データを読み込み中…</p>
+    </section>
+
+    <section class="range-card" aria-label="射程チャート">
+      <div class="axis" id="axis" aria-hidden="true"></div>
+      <div class="range-list" id="list"></div>
+    </section>
+
+    <footer class="footnote">
+      <p>
+        ※射程は Leanny の `WeaponInfoMain.Range`（マッチング射程の目安）を使用しています。
+      </p>
+      <p class="legal">Splatoon（スプラトゥーン）および関連画像・名称は任天堂株式会社の商標および著作物です。本ページは非公式のファン向け資料です。</p>
+    </footer>
+  </main>
+
+  <script type="module" src="js/range.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ブキ解説 | SPLAT3.LAB | スプラトゥーン3 ブキ一覧</title>
+  <meta name="description" content="スプラトゥーン3のメインウェポンを、カテゴリ・サブウェポン・スペシャルで検索・絞り込みできる非公式の一覧サイト。射程比較ページや各ブキの性能データもまとめています。立ち回りやブキ選びの参考にどうぞ。">
+  <meta name="keywords" content="スプラトゥーン3, ブキ一覧, ブキ, 武器, スペシャル, サブ, メイン, 射程, 比較, 立ち回り, ブキ選び">
+  <meta name="author" content="SPLAT3.LAB">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;800&family=Orbitron:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="サイトメニュー">
+    <div class="site-nav-inner">
+      <a class="site-nav-brand" href="./index.html">SPLAT3.LAB</a>
+      <ul class="site-nav-menu">
+        <li><a href="./index.html">ホーム</a></li>
+        <li><a href="./range.html">射程比較</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="splat-bg" aria-hidden="true"></div>
+
+  <main class="main">
+    <div class="back-button-container"><a class="back-button" href="./index.html">← 一覧へ戻る</a></div>
+   
+    <section class="card">
+      <h2 class="card-title">基本情報</h2>
+      <div class="weapon-basic-layout">
+        <div class="weapon-basic-left">
+          <div class="weapon-hero-name" id="weapon-hero-name">読み込み中…</div>
+          <div class="weapon-gear-strip" id="weapon-gear" aria-label="メイン・サブ・スペシャル画像"></div>
+        </div>
+        <div class="weapon-basic-right">
+          <div class="kv-grid" id="kv"></div>
+          <div class="kv-grid" id="ui-params"></div>
+          <div class="wepon-description" id="wepon-description">読み込み中…</div>
+        </div>
+      </div>
+      <p class="hint" id="status" role="status">データを読み込み中…</p>
+    </section>
+
+    <div class="back-button-container"><a class="back-button" href="./index.html">← 一覧へ戻る</a></div>
+
+    <footer class="footnote">
+      <p class="legal">Splatoon（スプラトゥーン）および関連画像・名称は任天堂株式会社の商標および著作物です。本ページは非公式のファン向け資料です。</p>
+    </footer>
+  </main>
+  
+
+  <script type="module" src="js/weapon.js"></script>
+</body>
+</html>
+
