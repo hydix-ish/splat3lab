@@ -808,6 +808,151 @@ a:hover {
   color: var(--text-dim);
 }
 
+/* ギアパワー使用率 */
+.gear-usage-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.gear-usage-tab {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--ink-border);
+  border-radius: 999px;
+  background: #1d2228;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.gear-usage-tab:hover {
+  color: var(--text);
+}
+
+.gear-usage-tab.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg-page);
+}
+
+.gear-usage {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.gear-usage-row {
+  display: grid;
+  grid-template-columns: 1.7rem 9.5rem 1fr 8.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  /* 効果量の有無で行の高さが変わらないよう一定にして、バーの縦位置をそろえる */
+  min-height: 2.6rem;
+}
+
+.gear-usage-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.18rem;
+}
+
+.gear-usage-effect {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.gear-usage-effect-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.gear-usage-effect-val {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.gear-usage-icon {
+  width: 24px;
+  height: 24px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: #1d2228;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.gear-usage-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gear-usage-bar {
+  height: 12px;
+  border-radius: 6px;
+  background: #1d2228;
+  overflow: hidden;
+}
+
+.gear-usage-fill {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--accent);
+}
+
+.gear-usage-val {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 600px) {
+  .gear-usage-row {
+    grid-template-columns: 1.5rem 5rem 1fr 7rem;
+    min-height: 2.4rem;
+  }
+
+  .gear-usage-icon {
+    width: 21px;
+    height: 21px;
+  }
+
+  .gear-usage-name {
+    font-size: 0.78rem;
+  }
+
+  .gear-usage-effect {
+    gap: 0.2rem;
+  }
+
+  .gear-usage-effect-label {
+    font-size: 0.6rem;
+  }
+
+  .gear-usage-effect-val {
+    font-size: 0.64rem;
+  }
+
+  .gear-usage-val {
+    font-size: 0.92rem;
+  }
+}
+
 @media (max-width: 860px) {
   .weapon-basic-layout {
     grid-template-columns: 1fr;

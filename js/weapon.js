@@ -293,6 +293,191 @@ function renderWeaponGear(mainStems, subStems, specialStems, mainName, subName, 
   }
 }
 
+// タブに並べるルールの順番（合算 → 4ルール）
+const GEAR_RULE_ORDER = ["all", "area", "yagura", "hoko", "asari"];
+
+// バーの満幅とする平均搭載数の上限（表示スケール）。2 を上限とする
+const GEAR_USAGE_MAX = 2;
+
+/* ───────── ギアパワー効果量の換算（AP→効果量） ─────────
+ * 計算式・定数は sendou.ink の解析器（build-analyzer）に準拠。
+ * 平均搭載数 1.0 = メイン1枠 = 10AP、0.3 = サブ1枠 = 3AP。よって AP = 平均搭載数 × 10。
+ * 効果 = Low +(High − Low) × lerpN(slope, p)、p = min(3.3·AP − 0.027·AP², 100)/100。
+ */
+const AP_PER_COUNT = 10;
+
+// [High, Mid, Low]（sendou.ink の ability-values より）
+const GEAR_AV = {
+	ConsumeRt_Main: [0.55, 0.775, 1.0],
+	InkRecoverFrm_Std: [220.0, 410.0, 600.0],
+	IncreaseRt_Special: [1.3, 1.15, 1.0],
+	SpecialGaugeRt_Restart: [1.0, 0.8, 0.5],
+	Dying_AroundFrm: [30.0, 60.0, 90.0],
+	Dying_ChaseFrm: [90.0, 180.0, 270.0],
+	SuperJump_ChargeFrm: [20.0, 35.0, 80.0],
+	SuperJump_MoveFrm: [96.6, 132.3, 138.0],
+	OpInk_DamagePerFrame: [0.0015, 0.0022, 0.003],
+	ReduceJumpSwerveRate: [1.0, 0.75, 0.0],
+	MarkingTimeRt: [0.1, 0.43, 1.0],
+	MoveVel_Human: [0.144, 0.12, 0.096],
+	MoveVel_Human_Fast: [0.144, 0.124, 0.104],
+	MoveVel_Human_Slow: [0.144, 0.116, 0.088],
+	MoveVel_Stealth: [0.24, 0.216, 0.192],
+	MoveVel_Stealth_Fast: [0.24, 0.2208, 0.2016],
+	MoveVel_Stealth_Slow: [0.24, 0.216, 0.1728],
+};
+
+function gearApToPercent(ap) {
+	return Math.min(3.3 * ap - 0.027 * ap * ap, 100);
+}
+
+function gearLerpN(slope, p) {
+	if (p.toFixed(3) === "0.500") return slope;
+	if (slope === 0 || slope === 1) return slope;
+	return Math.E ** (-1 * ((Math.log(slope) * Math.log(p)) / Math.log(2)));
+}
+
+// 指定 AP での効果値（[High, Mid, Low]）
+function gearEffectAt(ap, [high, mid, low]) {
+	const p = gearApToPercent(ap) / 100;
+	if (p <= 0) return low;
+	const slope = high === low ? 0 : (mid - low) / (high - low);
+	return low + (high - low) * gearLerpN(slope, p);
+}
+
+// 移動速度クラス（Fast=軽量 / Mid=標準 / Slow=重量）に応じた定数を選ぶ
+function gearMoveVals(base, speedType) {
+	const suffix = speedType === "Fast" ? "_Fast" : speedType === "Slow" ? "_Slow" : "";
+	return GEAR_AV[base + suffix];
+}
+
+const pct = (n) => `${n >= 0 ? "+" : ""}${Math.round(n)}%`;
+
+/* stat.ink のギアパワーキー → 効果量 { label: 何の値か, value: 数値表記 }。
+ * 武器の移動速度クラスが必要なものは speedType を使う。
+ * ここに無いギアパワー（ギア構成依存のサブ性能/スペシャル性能・ON/OFF系）は換算を出さない。 */
+const GEAR_EFFECTS = {
+	swim_speed_up: (ap, st) => {
+		const v = gearMoveVals("MoveVel_Stealth", st);
+		return { label: "イカ速", value: pct((gearEffectAt(ap, v) / gearEffectAt(0, v) - 1) * 100) };
+	},
+	run_speed_up: (ap, st) => {
+		const v = gearMoveVals("MoveVel_Human", st);
+		return { label: "ヒト速", value: pct((gearEffectAt(ap, v) / gearEffectAt(0, v) - 1) * 100) };
+	},
+	ink_saver_main: (ap) => ({ label: "インク消費", value: `×${gearEffectAt(ap, GEAR_AV.ConsumeRt_Main).toFixed(2)}` }),
+	ink_recovery_up: (ap) => ({ label: "全回復", value: `${(gearEffectAt(ap, GEAR_AV.InkRecoverFrm_Std) / 60).toFixed(1)}秒` }),
+	special_charge_up: (ap) => ({ label: "増加", value: pct((gearEffectAt(ap, GEAR_AV.IncreaseRt_Special) - 1) * 100) }),
+	special_saver: (ap) => ({ label: "デス時保持", value: `${Math.round(gearEffectAt(ap, GEAR_AV.SpecialGaugeRt_Restart) * 100)}%` }),
+	quick_respawn: (ap) => {
+		const e = gearEffectAt(ap, GEAR_AV.Dying_AroundFrm) + gearEffectAt(ap, GEAR_AV.Dying_ChaseFrm);
+		return { label: "復活", value: `−${((360 - e) / 60).toFixed(1)}秒` };
+	},
+	quick_super_jump: (ap) => {
+		const e = gearEffectAt(ap, GEAR_AV.SuperJump_ChargeFrm) + gearEffectAt(ap, GEAR_AV.SuperJump_MoveFrm);
+		return { label: "スパジャン", value: `${(e / 60).toFixed(1)}秒` };
+	},
+	ink_resistance_up: (ap) => ({ label: "敵インク", value: `${(gearEffectAt(ap, GEAR_AV.OpInk_DamagePerFrame) * 60).toFixed(2)}/秒` }),
+	intensify_action: (ap) => ({ label: "ジャンプ安定", value: pct(gearEffectAt(ap, GEAR_AV.ReduceJumpSwerveRate) * 100) }),
+	sub_resistance_up: (ap) => ({ label: "マーキング", value: `×${gearEffectAt(ap, GEAR_AV.MarkingTimeRt).toFixed(2)}` }),
+};
+
+// 平均搭載数(count)と武器の速度クラスから効果量 { label, value } を作る（換算対象外なら null）
+function gearEffect(abilityKey, count, speedType) {
+	const fn = GEAR_EFFECTS[abilityKey];
+	if (!fn) return null;
+	return fn(count * AP_PER_COUNT, speedType);
+}
+
+// 指定ルールのギアパワーをバーで描画する
+function renderGearUsageBars(slot, abilities, speedType) {
+  const el = document.getElementById("gear-usage");
+  if (!el) return;
+
+  // ギアパワーを使用率（平均搭載数）の高い順に並べる。0 のものは省く
+  const rows = abilities
+    .map((a) => ({ key: a.key, name: a.name, value: slot.values[a.key] ?? 0 }))
+    .filter((r) => r.value > 0)
+    .sort((a, b) => b.value - a.value);
+
+  if (!rows.length) {
+    el.textContent = "この武器の使用率データはまだありません。";
+    return;
+  }
+
+  // 上限(GEAR_USAGE_MAX)を満幅とした絶対スケールでバーの長さを表示する
+  el.innerHTML = rows
+    .map((r) => {
+      const barPct = Math.max(1, Math.min(100, Math.round((r.value / GEAR_USAGE_MAX) * 100)));
+      // 平均搭載数を実際の効果量に換算（ラベル＝何の値か / 値＝数値。換算対象外なら空）
+      const effect = gearEffect(r.key, r.value, speedType);
+      const effectHtml = effect
+        ? `<span class="gear-usage-effect"><span class="gear-usage-effect-label">${escapeHtml(effect.label)}</span><span class="gear-usage-effect-val">${escapeHtml(effect.value)}</span></span>`
+        : "";
+      return `\n<div class="gear-usage-row">\n  <img class="gear-usage-icon" src="images/ability/${encodeURIComponent(r.key)}.png" alt="" loading="lazy" width="24" height="24" onerror="this.style.visibility='hidden'">\n  <span class="gear-usage-name">${escapeHtml(r.name)}</span>\n  <span class="gear-usage-bar"><span class="gear-usage-fill" style="width:${barPct}%"></span></span>\n  <span class="gear-usage-meta"><span class="gear-usage-val">${r.value.toFixed(2)}</span>${effectHtml}</span>\n</div>`;
+    })
+    .join("");
+}
+
+function renderGearUsage(usage, weaponKey) {
+  const el = document.getElementById("gear-usage");
+  const tabsEl = document.getElementById("gear-usage-tabs");
+  const noteEl = document.getElementById("gear-usage-note");
+  if (!el) return;
+
+  const rec = usage?.weapons?.[weaponKey];
+  if (!rec) {
+    el.textContent = "この武器の使用率データはまだありません。";
+    if (tabsEl) tabsEl.innerHTML = "";
+    if (noteEl) noteEl.textContent = "";
+    return;
+  }
+
+  const m = usage.meta ?? {};
+  const ruleNames = m.ruleNames ?? {};
+  // この武器に存在するルールだけタブにする（合算は必ずある）
+  const rules = GEAR_RULE_ORDER.filter((r) => rec[r]);
+
+  // 選択中ルールの補足文を更新する
+  const updateNote = (rule) => {
+    if (!noteEl) return;
+    const label = ruleNames[rule] ?? rule;
+    const scope = rule === "all" ? "ガチマッチ4ルール合算" : `ガチ${label}`;
+    noteEl.textContent = `数値は${m.metric ?? "1試合あたりの平均ギアパワー数"}。シーズン${m.season ?? "—"}・XP${m.xp ?? "—"}・${scope}の集計（参加者 ${rec[rule].players.toLocaleString()} 人）。出典: stat.ink`;
+  };
+
+  // ルールを選び直す（タブの状態クラス・バー・補足文を更新）
+  const select = (rule) => {
+    if (tabsEl) {
+      tabsEl.querySelectorAll(".gear-usage-tab").forEach((b) => {
+        const on = b.dataset.rule === rule;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+    }
+    renderGearUsageBars(rec[rule], usage.abilities, rec.speedType);
+    updateNote(rule);
+  };
+
+  // タブを生成
+  if (tabsEl) {
+    tabsEl.replaceChildren();
+    for (const rule of rules) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "gear-usage-tab";
+      btn.dataset.rule = rule;
+      btn.setAttribute("role", "tab");
+      btn.textContent = ruleNames[rule] ?? rule;
+      btn.addEventListener("click", () => select(rule));
+      tabsEl.append(btn);
+    }
+  }
+
+  // 初期表示は合算
+  select("all");
+}
+
 async function boot() {
   const key = qs("key");
   const status = document.getElementById("status");
@@ -312,10 +497,12 @@ async function boot() {
     const ver = (await fetchText(LEANNY_LATEST)).trim();
 
     const fromSession = loadSessionStatLeanny(ver);
-    const [statInk, leanny, weaponDescList] = await Promise.all([
+    const [statInk, leanny, weaponDescList, gearUsage] = await Promise.all([
       fromSession ? Promise.resolve(fromSession.statInk) : fetchJson(STATINK_WEAPONS),
       fromSession ? Promise.resolve(fromSession.leanny) : fetchJson(leannyWeaponMain(ver)),
       fetchJson("./data/weapon_descriptions.json"),
+      // ギアパワー使用率（stat.ink の集計を事前生成したスナップショット）。失敗しても本体は表示する
+      fetchJson("./data/gear_usage.json").catch(() => null),
     ]);
     if (!fromSession) saveSessionStatLeanny(ver, statInk, leanny);
 
@@ -356,6 +543,8 @@ async function boot() {
       sub,
       special,
     );
+
+    renderGearUsage(gearUsage, sw.key);
 
     renderKv("kv", [
       ["カテゴリ", category],
